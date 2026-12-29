@@ -1,5 +1,4 @@
 import assert from 'assert';
-// @ts-expect-error: no types for cr
 import cr from 'cr';
 import spawn from 'cross-spawn-cb';
 import fs from 'fs';
@@ -101,7 +100,7 @@ describe('Cache across processes and folders', () => {
       spawn(major > 0 ? CLI : process.execPath, args, options, (err, res) => {
         if (err || !res) return done(err || new Error('no res'));
         try {
-          assert.equal(cr(res.stdout as string).trim(), String(value));
+          assert.equal(cr(String(res.stdout)).trim(), String(value));
           assert.ok(fs.readdirSync(cachePath).length > 0, 'the first run fills the cache');
         } catch (error) {
           return done(error as Error);

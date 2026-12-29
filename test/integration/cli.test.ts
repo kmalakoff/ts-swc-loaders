@@ -2,7 +2,6 @@
 delete process.env.NODE_OPTIONS;
 
 import assert from 'assert';
-// @ts-expect-error: no types for cr
 import cr from 'cr';
 import spawn from 'cross-spawn-cb';
 import fs from 'fs';
@@ -50,7 +49,7 @@ describe('cli', () => {
       }
       if (!res) return done(new Error('no res'));
 
-      assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+      assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
       done();
     });
   });
@@ -76,7 +75,7 @@ describe('cli', () => {
       if (err) return done(err);
       if (!res) return done(new Error('no res'));
 
-      assert.equal(cr(res.stdout).trim(), pkg.version);
+      assert.equal(cr(String(res.stdout)).trim(), pkg.version);
       done();
     });
   });
@@ -87,7 +86,7 @@ describe('cli', () => {
       if (err) return done(err);
       if (!res) return done(new Error('no res'));
 
-      assert.equal(cr(res.stdout).trim(), pkg.version);
+      assert.equal(cr(String(res.stdout)).trim(), pkg.version);
       done();
     });
   });
@@ -97,7 +96,7 @@ describe('cli', () => {
       if (err) return done(err);
       if (!res) return done(new Error('no res'));
 
-      const output = cr(res.stdout);
+      const output = cr(String(res.stdout));
       assert.ok(output.indexOf('Usage:') >= 0);
       assert.ok(output.indexOf('--clear') >= 0);
       assert.ok(output.indexOf('--help') >= 0);
@@ -111,7 +110,7 @@ describe('cli', () => {
       if (err) return done(err);
       if (!res) return done(new Error('no res'));
 
-      const output = cr(res.stdout);
+      const output = cr(String(res.stdout));
       assert.ok(output.indexOf('Usage:') >= 0);
       assert.ok(output.indexOf('--clear') >= 0);
       assert.ok(output.indexOf('--help') >= 0);

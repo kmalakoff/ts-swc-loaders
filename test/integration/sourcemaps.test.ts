@@ -2,7 +2,6 @@
 delete process.env.NODE_OPTIONS;
 
 import assert from 'assert';
-// @ts-expect-error: no types for cr
 import cr from 'cr';
 import spawn from 'cross-spawn-cb';
 import { safeRmSync } from 'fs-remove-compat';
@@ -23,7 +22,7 @@ function run(route: { args: string[]; entry: string }, variant: string, done: (e
   spawn(process.execPath, args, { cwd: path.join(DATA_DIR, variant), encoding: 'utf8', env: { ...process.env, TS_SWC_CACHE_PATH } }, (err, res) => {
     if (err) return done(err as Error);
     if (!res) return done(new Error('no res'));
-    const lines = cr(res.stdout).split('\n');
+    const lines = cr(String(res.stdout)).split('\n');
     done(null, lines.filter((l: string) => l.indexOf('frame ') === 0)[0]);
   });
 }

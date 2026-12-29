@@ -2,7 +2,6 @@
 delete process.env.NODE_OPTIONS;
 
 import assert from 'assert';
-// @ts-expect-error: no types for cr
 import cr from 'cr';
 import spawn from 'cross-spawn-cb';
 import { safeRmSync } from 'fs-remove-compat';
@@ -40,7 +39,7 @@ describe(`conventions (${type})`, () => {
         spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
           if (err) return done(err as Error);
           if (!res) return done(new Error('no res'));
-          assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+          assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
           done();
         });
       });
@@ -50,7 +49,7 @@ describe(`conventions (${type})`, () => {
         spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
           if (err) return done(err as Error);
           if (!res) return done(new Error('no res'));
-          assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+          assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
           done();
         });
       });
@@ -68,7 +67,7 @@ describe(`conventions (${type})`, () => {
       spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
         if (err) return done(err as Error);
         if (!res) return done(new Error('no res'));
-        assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+        assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
         done();
       });
     });
@@ -78,7 +77,7 @@ describe(`conventions (${type})`, () => {
       spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
         if (err) return done(err as Error);
         if (!res) return done(new Error('no res'));
-        assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+        assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
         done();
       });
     });
@@ -95,7 +94,7 @@ describe(`conventions (${type})`, () => {
         if (err) return done(err as Error);
         if (!res) return done(new Error('no res'));
         assert.equal(res.status, 0);
-        assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+        assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
         done();
       });
     });
@@ -109,7 +108,7 @@ describe(`conventions (${type})`, () => {
         spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
           if (err) return done(err as Error);
           if (!res) return done(new Error('no res'));
-          assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+          assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
           done();
         });
       });
@@ -125,7 +124,7 @@ describe(`conventions (${type})`, () => {
       spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
         if (err) return done(err as Error);
         if (!res) return done(new Error('no res'));
-        assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+        assert.equal(cr(String(res.stdout)).split('\n').slice(-2)[0], 'Success!');
         done();
       });
     });

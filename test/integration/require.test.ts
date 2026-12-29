@@ -5,7 +5,6 @@
 delete process.env.NODE_OPTIONS;
 
 import assert from 'assert';
-// @ts-expect-error: no types for cr
 import cr from 'cr';
 import spawn from 'cross-spawn-cb';
 import { safeRm } from 'fs-remove-compat';
@@ -49,7 +48,7 @@ describe('require() of a .ts file', () => {
     spawn(CLI, args, spawnOptions, (err, res) => {
       if (err) return done(err as Error);
       if (!res) return done(new Error('no res'));
-      assert.ok(cr(res.stdout).indexOf('REQUIRE_TS_OK') >= 0, `expected REQUIRE_TS_OK, got: ${res.stdout}`);
+      assert.ok(cr(String(res.stdout)).indexOf('REQUIRE_TS_OK') >= 0, `expected REQUIRE_TS_OK, got: ${res.stdout}`);
       done();
     });
   });
@@ -58,7 +57,7 @@ describe('require() of a .ts file', () => {
     spawn(CLI, ['node', 'bin/import-cjs.mjs'], spawnOptions, (err, res) => {
       if (err) return done(err as Error);
       if (!res) return done(new Error('no res'));
-      assert.ok(cr(res.stdout).indexOf('IMPORT_CJS_OK') >= 0, `expected IMPORT_CJS_OK, got: ${res.stdout}`);
+      assert.ok(cr(String(res.stdout)).indexOf('IMPORT_CJS_OK') >= 0, `expected IMPORT_CJS_OK, got: ${res.stdout}`);
       done();
     });
   });
@@ -83,7 +82,7 @@ describe('mocha loads a .ts spec as ESM in a "type": "module" package', () => {
     spawn(CLI, [mocha, 'test/esm-only.test-test.ts'], spawnOptions, (err, res) => {
       if (err) return done(err as Error);
       if (!res) return done(new Error('no res'));
-      assert.ok(cr(res.stdout).indexOf('ESM_ONLY_OK') >= 0, `expected ESM_ONLY_OK, got: ${res.stdout}`);
+      assert.ok(cr(String(res.stdout)).indexOf('ESM_ONLY_OK') >= 0, `expected ESM_ONLY_OK, got: ${res.stdout}`);
       done();
     });
   });

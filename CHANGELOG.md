@@ -2,6 +2,12 @@
 
 All notable changes to ts-swc-loaders are documented here.
 
+## [2.10.4] - 2026-12-29
+
+### Fixed
+
+- A compiler's `package.json` that exists but cannot be read or parsed now throws an error naming the file, instead of being treated as not installed.
+
 ## [2.10.3] - 2026-12-29
 
 ### Fixed

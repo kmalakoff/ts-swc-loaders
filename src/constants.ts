@@ -14,12 +14,15 @@ export const userId: number | undefined = process.geteuid ? process.geteuid() : 
 export const DEFAULT_CACHE_PATH: string = path.join(tmpdir(), userId === undefined ? 'ts-swc' : `ts-swc-${userId}`);
 
 // The version of `name` that ts-swc-transform resolves: the nearest node_modules/<name> from its folder upward ('' when absent).
-function versionFrom(dir: string, name: string): string {
+export function versionFrom(dir: string, name: string): string {
   for (;;) {
+    const file = path.join(dir, 'node_modules', name, 'package.json');
     try {
-      return JSON.parse(fs.readFileSync(path.join(dir, 'node_modules', name, 'package.json'), 'utf8')).version;
-    } catch (_err) {
-      // not in this folder
+      return JSON.parse(fs.readFileSync(file, 'utf8')).version;
+    } catch (err) {
+      // ENOENT and ENOTDIR mean not in this folder
+      const { code, message } = err as NodeJS.ErrnoException;
+      if (code !== 'ENOENT' && code !== 'ENOTDIR') throw new Error(`Cannot read ${file}: ${message}`);
     }
     const parent = path.dirname(dir);
     if (parent === dir) return '';

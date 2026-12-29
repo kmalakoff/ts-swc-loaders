@@ -103,18 +103,21 @@ describe('Cache', () => {
       assert.equal(cache.get(cache.key('/test/nonexistent.ts', {}), 'somehash'), null);
     });
 
-    it('compiles without writing when the cache path is not a directory', () => {
+    it('throws naming the folder and TS_SWC_CACHE_PATH when it cannot be created', () => {
+      // a file where a parent folder should be
       mkdirp.sync(path.dirname(TEST_CACHE_PATH));
       fs.writeFileSync(TEST_CACHE_PATH, 'a plain file', 'utf8');
-      const key = cache.key('/test/file.ts', {});
-      const hash = cache.hash('const x = 1;');
+      const cachePath = path.join(TEST_CACHE_PATH, 'cache');
+      const blocked = new Cache<{ code: string }>({ cachePath });
+      const key = blocked.key('/test/file.ts', {});
+      const named = (err: Error) => err.message.indexOf(`Cannot create the ts-swc cache folder ${cachePath}: `) === 0 && err.message.indexOf('Set TS_SWC_CACHE_PATH to another folder.') > 0;
 
-      assert.deepEqual(cache.set(key, { code: 'compiled' }, hash), { code: 'compiled' });
-      assert.equal(cache.get(key, hash), null);
+      assert.throws(() => blocked.get(key, 'hash'), named);
+      assert.throws(() => blocked.set(key, { code: 'compiled' }, 'hash'), named);
       assert.equal(fs.readFileSync(TEST_CACHE_PATH, 'utf8'), 'a plain file');
     });
 
-    it('recreates a folder the operating system removed', () => {
+    it('recreates a folder another process removed', () => {
       const hash = cache.hash('const x = 1;');
       cache.set(cache.key('/a.ts', {}), { code: 'a' }, hash);
       safeRmSync(TEST_CACHE_PATH);

@@ -5,7 +5,7 @@ import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import tempSuffix from 'temp-suffix';
 
-import { COMPILERS, DEFAULT_CACHE_PATH, userId } from '../constants.ts';
+import { COMPILERS, DEFAULT_CACHE_PATH } from '../constants.ts';
 import type { CacheOptions, ClearOptions } from '../types.ts';
 
 function sha256(text: string): string {
@@ -14,18 +14,19 @@ function sha256(text: string): string {
 
 export default class Cache<T> {
   private cachePath: string;
-  // undefined until checked; false when the folder is missing, not a directory, or owned by another user
-  private usable: boolean | undefined;
+  private created = false;
 
-  // maxAge is accepted for compatibility and ignored: the operating system trims the temp folder.
+  // maxAge is accepted for compatibility and ignored: entries are named by their content.
   constructor(options: CacheOptions = {}) {
     this.cachePath = options.cachePath || process.env.TS_SWC_CACHE_PATH || DEFAULT_CACHE_PATH;
   }
 
   clear(options: ClearOptions = {}): void {
-    safeRmSync(this.cachePath);
-    this.usable = undefined;
-    if (!options.silent) console.log(`Cleared ${this.cachePath}`);
+    // the default folder's parent also holds what versions before 2.10 wrote
+    const folder = this.cachePath === DEFAULT_CACHE_PATH ? path.dirname(DEFAULT_CACHE_PATH) : this.cachePath;
+    safeRmSync(folder);
+    this.created = false;
+    if (!options.silent) console.log(`Cleared ${folder}`);
   }
 
   hash(contents: string): string {
@@ -37,7 +38,7 @@ export default class Cache<T> {
   }
 
   get(key: string, hash: string): T | null {
-    if (!this.ready()) return null;
+    this.create();
     try {
       return JSON.parse(fs.readFileSync(this.file(key, hash), 'utf8'));
     } catch (_err) {
@@ -46,7 +47,7 @@ export default class Cache<T> {
   }
 
   set(key: string, data: T, hash: string): T {
-    if (!this.ready()) return data;
+    this.create();
     const file = this.file(key, hash);
     const temp = tempSuffix(file);
     try {
@@ -58,8 +59,8 @@ export default class Cache<T> {
       } catch (_err) {
         // no temporary file to remove
       }
-      // the operating system removed the folder mid-run: check and recreate it on the next call
-      if ((err as NodeJS.ErrnoException).code === 'ENOENT') this.usable = undefined;
+      // another process cleared the folder mid-run: recreate it on the next call
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') this.created = false;
     }
     return data;
   }
@@ -68,16 +69,14 @@ export default class Cache<T> {
     return path.join(this.cachePath, `${sha256(key + hash)}.json`);
   }
 
-  // Checked once per process: the folder is created 0700 and must be our own directory.
-  private ready(): boolean {
-    if (this.usable !== undefined) return this.usable;
+  // Once per process; a new folder is private to the user.
+  private create(): void {
+    if (this.created) return;
     try {
       mkdirp.sync(this.cachePath, 0o700);
-      const stats = fs.lstatSync(this.cachePath);
-      this.usable = stats.isDirectory() && (userId === undefined || stats.uid === userId);
-    } catch (_err) {
-      this.usable = false;
+    } catch (err) {
+      throw new Error(`Cannot create the ts-swc cache folder ${this.cachePath}: ${(err as Error).message}. Set TS_SWC_CACHE_PATH to another folder.`);
     }
-    return this.usable;
+    this.created = true;
   }
 }

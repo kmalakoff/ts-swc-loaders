@@ -24,9 +24,8 @@ ts-swc mocha 'test/**/*.test.*'
 ts-swc --clear
 ```
 
-Compiled output is cached in `ts-swc-<uid>` under the system temp directory (`ts-swc` on Windows, where the temp
-directory is already per user), so the operating system trims it. Set `TS_SWC_CACHE_PATH` to use another folder.
-`ts-swc --clear` deletes the cache folder. On Windows nothing trims the temp folder; run `ts-swc --clear` now and then.
+Compiled output is cached in `~/.ts-swc/cache` on every OS. Set `TS_SWC_CACHE_PATH` to use another folder.
+`ts-swc --clear` deletes the cache folder; with the default location it deletes all of `~/.ts-swc`.
 
 ## Node support for `require()` of TypeScript
 

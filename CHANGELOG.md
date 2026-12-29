@@ -2,6 +2,16 @@
 
 All notable changes to ts-swc-loaders are documented here.
 
+## [2.10.5] - 2026-12-29
+
+### Changed
+
+- The cache is back in `~/.ts-swc/cache` on every OS (2.10.0 to 2.10.4 used the system temp folder). Run `ts-swc --clear` to remove caches from earlier versions.
+
+### Fixed
+
+- A cache folder that cannot be created now fails with an error naming it instead of silently running uncached.
+
 ## [2.10.4] - 2026-12-29
 
 ### Fixed

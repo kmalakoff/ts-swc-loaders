@@ -21,6 +21,65 @@ const major = +process.versions.node.split('.')[0];
 const FILES = ['App.tsx', 'generic.ts'].map((name) => path.join(PROJECT_DIR, 'test', 'lib', name));
 const PROCESSES = 3;
 
+describe('Cache in the home folder', () => {
+  const home = path.join(SCRATCH, 'home');
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home };
+  delete env.NODE_OPTIONS;
+  delete env.TS_SWC_CACHE_PATH;
+
+  beforeEach(() => {
+    safeRmSync(SCRATCH);
+    mkdirp.sync(home);
+  });
+  after(() => safeRmSync(SCRATCH));
+
+  it('writes to .ts-swc/cache under the home folder', (done) => {
+    // an empty cache path selects the default
+    spawn(process.execPath, [SCRIPT, '', PROJECT_DIR].concat(FILES), { encoding: 'utf8', env }, (err) => {
+      if (err) return done(err);
+      try {
+        assert.equal(fs.readdirSync(path.join(home, '.ts-swc', 'cache')).length, FILES.length);
+        done();
+      } catch (error) {
+        done(error as Error);
+      }
+    });
+  });
+
+  it('--clear removes all of .ts-swc for the default path', (done) => {
+    const root = path.join(home, '.ts-swc');
+    mkdirp.sync(path.join(root, 'cache'));
+    // where versions before 2.10 wrote
+    mkdirp.sync(path.join(root, 'old-entry'));
+
+    spawn(process.execPath, [CLI, '--clear'], { encoding: 'utf8', env }, (err) => {
+      if (err) return done(err);
+      try {
+        assert.deepEqual(fs.readdirSync(home), []);
+        done();
+      } catch (error) {
+        done(error as Error);
+      }
+    });
+  });
+
+  it('--clear removes only the folder named by TS_SWC_CACHE_PATH', (done) => {
+    const parent = path.join(SCRATCH, 'parent');
+    const cachePath = path.join(parent, 'cache');
+    mkdirp.sync(cachePath);
+
+    spawn(process.execPath, [CLI, '--clear'], { encoding: 'utf8', env: { ...env, TS_SWC_CACHE_PATH: cachePath } }, (err) => {
+      if (err) return done(err);
+      try {
+        assert.deepEqual(fs.readdirSync(parent), []);
+        done();
+      } catch (error) {
+        done(error as Error);
+      }
+    });
+  });
+});
+
 describe('Cache across processes and folders', () => {
   beforeEach(() => safeRmSync(SCRATCH));
   after(() => safeRmSync(SCRATCH));

@@ -44,7 +44,10 @@ describe('cli', () => {
 
   it('run with cli option', (done) => {
     spawn(CLI, [mocha, '--watch-extensions', 'ts,tsx', '--no-timeouts', 'test/*.test-test.ts'], spawnOptions, (err, res) => {
-      if (err) return done(err);
+      if (err) {
+        const out = err as Error & { stdout?: string; stderr?: string };
+        return done(new Error(`${err.message}\nstdout: ${out.stdout}\nstderr: ${out.stderr}`));
+      }
       if (!res) return done(new Error('no res'));
 
       assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');

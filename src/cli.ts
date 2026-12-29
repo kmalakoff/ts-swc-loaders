@@ -6,7 +6,10 @@ import path from 'path';
 import url from 'url';
 
 const ERROR_CODE = 17;
-const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
+// `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone
+// sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.
+const isCJS = typeof require !== 'undefined' && require !== global.require;
+const __dirname = path.dirname(typeof __filename !== 'undefined' && __filename !== global.__filename ? __filename : url.fileURLToPath(import.meta.url));
 
 function getVersion(): string {
   try {
@@ -100,7 +103,7 @@ export default function cli(argv: string[], name = 'ts-swc'): void {
 
 // biome-ignore lint/suspicious/noExplicitAny: module shape varies per specifier (cache vs spawn)
 function loadSibling(specifier: string, callback: (err: Error | null, mod?: any) => void): void {
-  if (typeof require === 'undefined') {
+  if (!isCJS) {
     import(specifier).then((mod) => callback(null, mod)).catch((err) => callback(err instanceof Error ? err : new Error(String(err))));
   } else {
     try {

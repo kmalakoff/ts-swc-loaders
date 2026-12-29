@@ -121,7 +121,7 @@ describe(`conventions (${type})`, () => {
     // --enable-source-maps needs Node 16+ to be reliable
     if (major < 16) return;
     it('maps stack traces back to the TypeScript source', (done) => {
-      const parsed = parse(type, process.execPath, ['--enable-source-maps', './test/sourcemap.test-test.ts'], spawnOptions);
+      const parsed = parse(type, process.execPath, ['--enable-source-maps', './test/sourcemap-fixture.ts'], spawnOptions);
       spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
         if (err) return done(err as Error);
         if (!res) return done(new Error('no res'));

@@ -4,7 +4,9 @@ import url from 'url';
 import { hasReliableRegisterHooks } from '../compat.ts';
 import type { ParseResult, SpawnOptions } from '../types.ts';
 
-const __dirname = path.dirname(typeof __filename === 'undefined' ? url.fileURLToPath(import.meta.url) : __filename);
+// `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone
+// sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.
+const __dirname = path.dirname(typeof __filename !== 'undefined' && __filename !== global.__filename ? __filename : url.fileURLToPath(import.meta.url));
 const dist = path.join(__dirname, '..', '..');
 const loaderCJS = path.join(dist, 'cjs', 'index-cjs.js');
 const loaderESMBase = path.join(dist, 'esm', 'index-esm.js');

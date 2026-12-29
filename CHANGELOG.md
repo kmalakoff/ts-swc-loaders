@@ -2,6 +2,12 @@
 
 All notable changes to ts-swc-loaders are documented here.
 
+## [2.10.6] - 2026-12-29
+
+### Fixed
+
+- A cache folder that exists but cannot be written now fails with an error naming the file instead of silently running uncached.
+
 ## [2.10.5] - 2026-12-29
 
 ### Changed

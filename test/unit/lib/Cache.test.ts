@@ -117,6 +117,20 @@ describe('Cache', () => {
       assert.equal(fs.readFileSync(TEST_CACHE_PATH, 'utf8'), 'a plain file');
     });
 
+    // chmod does not stop writes on Windows
+    (process.platform === 'win32' ? it.skip : it)('throws naming the file when the folder cannot be written', () => {
+      const key = cache.key('/test/file.ts', {});
+      mkdirp.sync(TEST_CACHE_PATH);
+      fs.chmodSync(TEST_CACHE_PATH, 0o500);
+      const named = (err: Error) => err.message.indexOf(`Cannot write the ts-swc cache file ${TEST_CACHE_PATH}${path.sep}`) === 0 && err.message.indexOf('Set TS_SWC_CACHE_PATH to another folder.') > 0;
+      try {
+        assert.throws(() => cache.set(key, { code: 'compiled' }, 'hash'), named);
+        assert.deepEqual(fs.readdirSync(TEST_CACHE_PATH), []);
+      } finally {
+        fs.chmodSync(TEST_CACHE_PATH, 0o700);
+      }
+    });
+
     it('recreates a folder another process removed', () => {
       const hash = cache.hash('const x = 1;');
       cache.set(cache.key('/a.ts', {}), { code: 'a' }, hash);

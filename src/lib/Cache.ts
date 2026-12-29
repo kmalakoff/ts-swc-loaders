@@ -8,6 +8,8 @@ import tempSuffix from 'temp-suffix';
 import { COMPILERS, DEFAULT_CACHE_PATH } from '../constants.ts';
 import type { CacheOptions, ClearOptions } from '../types.ts';
 
+const LOST_RACE_CODES: Record<string, boolean> = { EPERM: true, EEXIST: true, ENOTEMPTY: true };
+
 function sha256(text: string): string {
   return crypto.createHash('sha256').update(text).digest('hex');
 }
@@ -50,8 +52,10 @@ export default class Cache<T> {
     this.create();
     const file = this.file(key, hash);
     const temp = tempSuffix(file);
+    let renaming = false;
     try {
       fs.writeFileSync(temp, JSON.stringify(data), 'utf8');
+      renaming = true;
       fs.renameSync(temp, file);
     } catch (err) {
       try {
@@ -59,8 +63,13 @@ export default class Cache<T> {
       } catch (_err) {
         // no temporary file to remove
       }
+      const code = (err as NodeJS.ErrnoException).code as string;
+      // Another process may have won the rename (Windows reports EPERM when the destination is held open): that is success only
+      // when a file is at `file`.
+      if (renaming && LOST_RACE_CODES[code] && fs.existsSync(file) && fs.statSync(file).isFile()) return data;
+      if (code !== 'ENOENT') throw new Error(`Cannot write the ts-swc cache file ${file}: ${(err as Error).message}. Set TS_SWC_CACHE_PATH to another folder.`);
       // another process cleared the folder mid-run: recreate it on the next call
-      if ((err as NodeJS.ErrnoException).code === 'ENOENT') this.created = false;
+      this.created = false;
     }
     return data;
   }

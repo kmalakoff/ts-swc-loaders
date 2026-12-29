@@ -100,4 +100,34 @@ describe(`conventions (${type})`, () => {
       });
     });
   });
+
+  describe('directory imports', () => {
+    // https://github.com/kmalakoff/ts-swc-loaders/issues/80
+    ['dir-bare', 'dir-slash', 'dir-index'].forEach((name) => {
+      it(`resolves ${name} to the directory's index.ts`, (done) => {
+        const parsed = parse(type, major <= 0 ? './loader.js' : process.execPath, [`./test/${name}.test-test.ts`], spawnOptions);
+        spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
+          if (err) return done(err as Error);
+          if (!res) return done(new Error('no res'));
+          assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+          done();
+        });
+      });
+    });
+  });
+
+  describe('source maps', () => {
+    // https://github.com/kmalakoff/ts-swc-loaders/issues/81
+    // --enable-source-maps needs Node 16+ to be reliable
+    if (major < 16) return;
+    it('maps stack traces back to the TypeScript source', (done) => {
+      const parsed = parse(type, process.execPath, ['--enable-source-maps', './test/sourcemap.test-test.ts'], spawnOptions);
+      spawn(parsed.command, parsed.args, parsed.options, (err, res) => {
+        if (err) return done(err as Error);
+        if (!res) return done(new Error('no res'));
+        assert.equal(cr(res.stdout).split('\n').slice(-2)[0], 'Success!');
+        done();
+      });
+    });
+  });
 });

@@ -58,7 +58,7 @@
     "resolve-bin-sync": "^1.0.12",
     "temp-suffix": "^1.0.10",
     "test-match": "^1.0.0",
-    "ts-swc-transform": "^2.2.2"
+    "ts-swc-transform": "^2.13.3"
   },
   "devDependencies": {
     "@types/mocha": "*",

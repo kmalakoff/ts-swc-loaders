@@ -2,6 +2,12 @@
 
 All notable changes to ts-swc-loaders are documented here.
 
+## [2.10.7] - 2026-12-29
+
+### Fixed
+
+- Cache entries unused for 30 days (or `maxAge`) are now deleted, checked at most once a day.
+
 ## [2.10.6] - 2026-12-29
 
 ### Fixed
@@ -35,6 +41,12 @@ All notable changes to ts-swc-loaders are documented here.
 ### Fixed
 
 - Stack traces and coverage from TypeScript run through the loaders now point at the original `.ts` line and column when the tsconfig enables `sourceMap` or `inlineSourceMap`. The loaders previously loaded code with no source map, so positions referred to the compiled output. The map is inline in the loaded code, because the loaders write no files; run Node with `--enable-source-maps` for stack traces. A tsconfig that asks for neither gets no map. Requires ts-swc-transform 2.13.3 or later.
+
+## [2.10.0] - 2026-11-17
+
+### Fixed
+
+- Cache entries are tied to the compiler versions, so upgrading `ts-swc-transform`, `@swc/core`, `@swc/wasm`, `typescript` or `ts-node` no longer serves output compiled by the old version.
 
 ## [2.8.2] - 2026-09-06
 

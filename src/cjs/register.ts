@@ -5,7 +5,7 @@ import match from 'test-match';
 import { constants, transformSync } from 'ts-swc-transform';
 import cache from '../cache.ts';
 import { typeFileRegEx, typeScriptExtensions } from '../constants.ts';
-import loadTSConfig from '../lib/loadTSConfig.ts';
+import loadTSConfig from '../lib/load-ts-config.ts';
 
 // Below Node 12 this register is the only transform, so it still has to downlevel .js/.mjs/.cjs;
 // above it the bootstrap's import() chain already covers those.

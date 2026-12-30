@@ -98,7 +98,7 @@ describe('parse', () => {
         it('attempts the sync hooks exactly where this Node can be trusted with them', () => {
           const result = parse('module', 'node', ['test.ts'], {});
           const importArg = result.args[result.args.indexOf('--import') + 1];
-          const attempts = importArg.indexOf('registerSyncHooks') >= 0 && importArg.indexOf('registerHooks.js') >= 0;
+          const attempts = importArg.indexOf('registerSyncHooks') >= 0 && importArg.indexOf('register-hooks.js') >= 0;
           assert.equal(attempts, hasReliableRegisterHooks, `sync-hooks attempt should be ${hasReliableRegisterHooks} on ${process.versions.node}`);
         });
 

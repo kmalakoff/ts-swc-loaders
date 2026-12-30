@@ -11,11 +11,11 @@ const dist = path.join(__dirname, '..', '..');
 const loaderCJS = path.join(dist, 'cjs', 'index-cjs.js');
 const loaderESMBase = path.join(dist, 'esm', 'index-esm.js');
 const loaderESM = url.pathToFileURL ? url.pathToFileURL(loaderESMBase).toString() : loaderESMBase;
-// tsds build mirrors src/, so src/esm/registerHooks.ts lands at dist/esm/esm/registerHooks.js.
-const registerHooksBase = path.join(dist, 'esm', 'esm', 'registerHooks.js');
+// tsds build mirrors src/, so src/esm/register-hooks.ts lands at dist/esm/esm/register-hooks.js.
+const registerHooksBase = path.join(dist, 'esm', 'esm', 'register-hooks.js');
 const registerHooksURL = url.pathToFileURL ? url.pathToFileURL(registerHooksBase).toString() : registerHooksBase;
 
-// registerHooks.ts's sync load hook injects the json import attribute itself (measured on Node 26),
+// register-hooks.ts's sync load hook injects the json import attribute itself (measured on Node 26),
 // so where registerHooks is reliable the deprecated async module.register() is skipped entirely.
 const js = hasReliableRegisterHooks ? `data:text/javascript,const h = await import("${registerHooksURL}"); h.registerSyncHooks();` : `data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("${loaderESM}", pathToFileURL("./"));`;
 

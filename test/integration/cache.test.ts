@@ -34,11 +34,10 @@ describe('Cache in the home folder', () => {
   after(() => safeRmSync(SCRATCH));
 
   it('writes to .ts-swc/cache under the home folder', (done) => {
-    // an empty cache path selects the default
-    spawn(process.execPath, [SCRIPT, '', PROJECT_DIR].concat(FILES), { encoding: 'utf8', env }, (err) => {
+    spawn(process.execPath, [SCRIPT, 'default', PROJECT_DIR].concat(FILES), { encoding: 'utf8', env }, (err) => {
       if (err) return done(err);
       try {
-        assert.equal(fs.readdirSync(path.join(home, '.ts-swc', 'cache')).length, FILES.length);
+        assert.equal(fs.readdirSync(path.join(home, '.ts-swc', 'cache')).length, FILES.length + 1); // and trim.txt
         done();
       } catch (error) {
         done(error as Error);
@@ -104,8 +103,11 @@ describe('Cache across processes and folders', () => {
         try {
           for (let ii = 0; ii < outputs.length; ii++) assert.deepEqual(JSON.parse(outputs[ii]), expected);
           const names = fs.readdirSync(cachePath);
-          assert.equal(names.length, FILES.length, names.join(', '));
-          for (let ii = 0; ii < names.length; ii++) assert.ok(/\.json$/.test(names[ii]), names[ii]);
+          assert.equal(names.length, FILES.length + 1, names.join(', '));
+          assert.deepEqual(
+            names.filter((name) => path.extname(name) !== '.json'),
+            ['trim.txt']
+          );
           done();
         } catch (error) {
           done(error as Error);
@@ -136,7 +138,7 @@ describe('Cache across processes and folders', () => {
     });
 
     assert.notEqual(compiled[0], compiled[1]);
-    assert.equal(fs.readdirSync(path.join(SCRATCH, 'jsxdev-cache')).length, 2);
+    assert.equal(fs.readdirSync(path.join(SCRATCH, 'jsxdev-cache')).length, 3); // two entries and trim.txt
   });
 
   it('a run after the source changes compiles the new source', (done) => {
@@ -160,7 +162,10 @@ describe('Cache across processes and folders', () => {
         if (err || !res) return done(err || new Error('no res'));
         try {
           assert.equal(cr(String(res.stdout)).trim(), String(value));
-          assert.ok(fs.readdirSync(cachePath).length > 0, 'the first run fills the cache');
+          assert.ok(
+            fs.readdirSync(cachePath).some((name) => path.extname(name) === '.json'),
+            'the first run fills the cache'
+          );
         } catch (error) {
           return done(error as Error);
         }

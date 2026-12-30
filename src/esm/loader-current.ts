@@ -7,10 +7,10 @@ import { pathToFileURL } from 'url';
 import cache from '../cache.ts';
 import { hasRequireModule, stringEndsWith, stringStartsWith } from '../compat.ts';
 import { typeFileRegEx } from '../constants.ts';
-import loadTSConfig from '../lib/loadTSConfig.ts';
+import loadTSConfig from '../lib/load-ts-config.ts';
 import type { LoadContext, Loaded, Loader, ResolveContext, Resolved, Resolver } from '../types.ts';
-import extToFormat from './extToFormat.ts';
-import fileType from './fileType.ts';
+import extToFormat from './ext-to-format.ts';
+import fileType from './file-type.ts';
 
 const major = +process.versions.node.split('.')[0];
 const importJSONKey = major > 16 ? 'importAttributes' : 'importAssertions';

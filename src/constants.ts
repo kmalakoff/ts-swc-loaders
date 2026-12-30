@@ -11,6 +11,13 @@ const _require = typeof require !== 'undefined' && require !== global.require ? 
 
 export const DEFAULT_CACHE_PATH: string = path.join(homedir(), '.ts-swc', 'cache');
 
+const DAY = 24 * 60 * 60 * 1000;
+export const TRIM_INTERVAL = DAY;
+// A last-trim time further ahead than this comes from a wrong clock (Go's trimClockSkew).
+export const TRIM_CLOCK_SKEW = 60 * 60 * 1000;
+export const TOUCH_INTERVAL = DAY;
+export const DEFAULT_MAX_AGE = 30 * DAY;
+
 // The version of `name` that ts-swc-transform resolves: the nearest node_modules/<name> from its folder upward ('' when absent).
 export function versionFrom(dir: string, name: string): string {
   for (;;) {

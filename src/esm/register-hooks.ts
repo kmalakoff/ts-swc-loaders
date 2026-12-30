@@ -7,10 +7,10 @@ import { pathToFileURL } from 'url';
 import cache from '../cache.ts';
 import { hasRequireModule } from '../compat.ts';
 import { moduleRegEx, typeFileRegEx } from '../constants.ts';
-import loadTSConfig from '../lib/loadTSConfig.ts';
+import loadTSConfig from '../lib/load-ts-config.ts';
 import type { LoadContext, Loaded, ResolveContext, Resolved } from '../types.ts';
-import extToFormat from './extToFormat.ts';
-import fileType from './fileType.ts';
+import extToFormat from './ext-to-format.ts';
+import fileType from './file-type.ts';
 
 const tsconfig = loadTSConfig(process.cwd());
 const matcher = match({

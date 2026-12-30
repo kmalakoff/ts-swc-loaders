@@ -6,9 +6,21 @@ import path from 'path';
 import { Cache } from 'ts-swc-loaders';
 import url from 'url';
 import { COMPILERS } from '../../../src/constants.ts';
+import { holdNoShare } from '../../lib/hold-no-share.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const TEST_CACHE_PATH = path.join(__dirname, '..', '..', '..', '.tmp', 'cache-unit');
+
+const DAY = 24 * 60 * 60 * 1000;
+
+function entries(): string[] {
+  return fs.readdirSync(TEST_CACHE_PATH).filter((name) => path.extname(name) === '.json');
+}
+
+function setAge(file: string, age: number): void {
+  const time = new Date(Date.now() - age);
+  fs.utimesSync(file, time, time);
+}
 
 describe('Cache', () => {
   let cache: Cache<{ code: string }>;
@@ -32,7 +44,8 @@ describe('Cache', () => {
 
     it('writes one .json entry and no temporary files', () => {
       cache.set(cache.key('/test/file.ts', {}), { code: 'compiled' }, cache.hash('const x = 1;'));
-      const names = fs.readdirSync(TEST_CACHE_PATH);
+      const names = entries();
+      assert.deepEqual(fs.readdirSync(TEST_CACHE_PATH).sort(), names.concat(['trim.txt']));
       assert.equal(names.length, 1);
       assert.ok(/^[0-9a-f]{64}\.json$/.test(names[0]), names[0]);
     });
@@ -57,16 +70,45 @@ describe('Cache', () => {
       cache.set(cache.key('/a/file.ts', {}), { code: 'compiled' }, hash);
       assert.equal(cache.get(cache.key('/b/file.ts', {}), hash), null);
     });
+  });
 
-    it('ignores maxAge', (done) => {
-      const aged = new Cache<{ code: string }>({ cachePath: TEST_CACHE_PATH, maxAge: 10 });
-      const key = aged.key('/test/file.ts', {});
-      const hash = aged.hash('const x = 1;');
-      aged.set(key, { code: 'compiled' }, hash);
-      setTimeout(() => {
-        assert.deepEqual(aged.get(key, hash), { code: 'compiled' });
-        done();
-      }, 50);
+  describe('trim', () => {
+    const MAX_AGE = 2 * DAY;
+    let key: string;
+    let old: string;
+
+    beforeEach(() => {
+      key = cache.key('/old.ts', {});
+      cache.set(key, { code: 'old' }, 'hash');
+      old = path.join(TEST_CACHE_PATH, entries()[0]);
+      setAge(old, 3 * DAY);
+    });
+
+    it('deletes entries unused for longer than maxAge when due', () => {
+      const recent = cache.key('/recent.ts', {});
+      cache.set(recent, { code: 'recent' }, 'hash');
+      const other = path.join(TEST_CACHE_PATH, 'other.tmp');
+      fs.writeFileSync(other, 'not an entry', 'utf8');
+      setAge(other, 3 * DAY);
+      fs.writeFileSync(path.join(TEST_CACHE_PATH, 'trim.txt'), String(Date.now() - 2 * DAY), 'utf8');
+
+      const aged = new Cache<{ code: string }>({ cachePath: TEST_CACHE_PATH, maxAge: MAX_AGE });
+      assert.deepEqual(aged.get(recent, 'hash'), { code: 'recent' });
+      assert.ok(!fs.existsSync(old));
+      assert.ok(fs.existsSync(other));
+    });
+
+    it('does not scan again within a day', () => {
+      const aged = new Cache<{ code: string }>({ cachePath: TEST_CACHE_PATH, maxAge: MAX_AGE });
+      aged.get(cache.key('/missing.ts', {}), 'hash');
+      assert.ok(fs.existsSync(old));
+    });
+
+    it('updates the modification time on a hit on an entry older than a day', () => {
+      const before = Date.now();
+      assert.deepEqual(cache.get(key, 'hash'), { code: 'old' });
+      // file systems store the time with less precision than the clock
+      assert.ok(fs.statSync(old).mtime.getTime() > before - DAY);
     });
   });
 
@@ -93,7 +135,7 @@ describe('Cache', () => {
       const key = cache.key('/test/file.ts', {});
       const hash = cache.hash('const x = 1;');
       cache.set(key, { code: 'compiled' }, hash);
-      const name = fs.readdirSync(TEST_CACHE_PATH)[0];
+      const name = entries()[0];
       fs.writeFileSync(path.join(TEST_CACHE_PATH, name), 'not valid json', 'utf8');
 
       assert.equal(cache.get(key, hash), null);
@@ -129,6 +171,24 @@ describe('Cache', () => {
       } finally {
         fs.chmodSync(TEST_CACHE_PATH, 0o700);
       }
+    });
+
+    (process.platform === 'win32' ? it : it.skip)('win32: set onto an entry held without delete sharing succeeds as a lost race', (done) => {
+      const key = cache.key('/test/file.ts', {});
+      cache.set(key, { code: 'first' }, 'hash');
+      const names = fs.readdirSync(TEST_CACHE_PATH);
+      holdNoShare(path.join(TEST_CACHE_PATH, entries()[0]), (holder) => {
+        try {
+          assert.deepEqual(cache.set(key, { code: 'second' }, 'hash'), { code: 'second' });
+          assert.deepEqual(cache.get(key, 'hash'), { code: 'first' });
+          assert.deepEqual(fs.readdirSync(TEST_CACHE_PATH), names);
+          done();
+        } catch (error) {
+          done(error as Error);
+        } finally {
+          holder.kill();
+        }
+      });
     });
 
     it('recreates a folder another process removed', () => {

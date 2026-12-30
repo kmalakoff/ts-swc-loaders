@@ -6,6 +6,7 @@ export interface ClearOptions {
 
 export interface CacheOptions {
   cachePath?: string;
+  /** Milliseconds an entry may go unused before it is deleted (default 30 days). */
   maxAge?: number;
 }
 

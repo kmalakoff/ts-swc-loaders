@@ -5,10 +5,10 @@ import { constants, toPath, transformSync } from 'ts-swc-transform';
 import cache from '../cache.ts';
 import { stringStartsWith } from '../compat.ts';
 import { typeFileRegEx } from '../constants.ts';
-import loadTSConfig from '../lib/loadTSConfig.ts';
+import loadTSConfig from '../lib/load-ts-config.ts';
 import type { FormatContext, Formatted, Formatter, TransformContext, Transformed, Transformer } from '../types.ts';
-import extToFormat from './extToFormat.ts';
-import fileType from './fileType.ts';
+import extToFormat from './ext-to-format.ts';
+import fileType from './file-type.ts';
 
 const tsconfig = loadTSConfig(process.cwd());
 const matcher = match({

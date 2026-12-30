@@ -25,6 +25,7 @@ ts-swc --clear
 ```
 
 Compiled output is cached in `~/.ts-swc/cache` on every OS. Set `TS_SWC_CACHE_PATH` to use another folder.
+Entries unused for 30 days are deleted, checked at most once a day.
 `ts-swc --clear` deletes the cache folder; with the default location it deletes all of `~/.ts-swc`.
 
 ## Node support for `require()` of TypeScript

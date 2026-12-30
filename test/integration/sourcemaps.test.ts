@@ -10,7 +10,9 @@ import path from 'path';
 import url from 'url';
 import { hasReliableRegisterHooks } from '../../src/compat.ts';
 
-const major = +process.versions.node.split('.')[0];
+const [major, minor] = process.versions.node.split('.').map(Number);
+// --enable-source-maps leaves stack frames on the compiled positions below Node 14.18
+const mapsStackFrames = major > 14 || (major === 14 && minor >= 18);
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', '..', 'dist');
 const DATA_DIR = path.join(__dirname, '..', 'data', 'sourcemap');
@@ -27,12 +29,14 @@ function run(route: { args: string[]; entry: string }, variant: string, done: (e
   });
 }
 
-// --enable-source-maps needs Node 16+ to be reliable
 describe('source maps', () => {
-  if (major < 16) return;
+  if (!mapsStackFrames) {
+    it.skip('source maps need Node 14.18+: older releases report compiled positions');
+    return;
+  }
   const loaderCJS = path.join(DIST, 'cjs', 'index-cjs.js');
   const loaderESM = url.pathToFileURL(path.join(DIST, 'esm', 'index-esm.js')).toString();
-  const registerHooks = url.pathToFileURL(path.join(DIST, 'esm', 'esm', 'registerHooks.js')).toString();
+  const registerHooks = url.pathToFileURL(path.join(DIST, 'esm', 'esm', 'register-hooks.js')).toString();
   const hasRegister = typeof (Module as { register?: unknown }).register === 'function';
 
   // Node's own entry-point handling runs a .ts entry itself, so the CJS route reaches the require() hook through a .cjs entry.

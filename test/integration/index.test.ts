@@ -9,7 +9,9 @@ import { linkModule, unlinkModule } from 'module-link-unlink';
 import path from 'path';
 import url from 'url';
 
-const major = +process.versions.node.split('.')[0];
+const [major, minor] = process.versions.node.split('.').map(Number);
+// --enable-source-maps leaves stack frames on the compiled positions below Node 14.18
+const mapsStackFrames = major > 14 || (major === 14 && minor >= 18);
 const type = typeof __filename !== 'undefined' ? 'commonjs' : 'module';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
@@ -117,8 +119,10 @@ describe(`conventions (${type})`, () => {
 
   describe('source maps', () => {
     // https://github.com/kmalakoff/ts-swc-loaders/issues/81
-    // --enable-source-maps needs Node 16+ to be reliable
-    if (major < 16) return;
+    if (!mapsStackFrames) {
+      it.skip('source maps need Node 14.18+: older releases report compiled positions');
+      return;
+    }
     it('maps stack traces back to the TypeScript source', (done) => {
       const parsed = parse(type, process.execPath, ['--enable-source-maps', './test/sourcemap-fixture.ts'], spawnOptions);
       spawn(parsed.command, parsed.args, parsed.options, (err, res) => {

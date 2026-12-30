@@ -21,6 +21,7 @@
 </code><button type="button">Copy</button></pre>
 
 <p>Compiled output is cached in <code>~/.ts-swc/cache</code> on every OS. Set <code>TS_SWC_CACHE_PATH</code> to use another folder.
+Entries unused for 30 days are deleted, checked at most once a day.
 <code>ts-swc --clear</code> deletes the cache folder; with the default location it deletes all of <code>~/.ts-swc</code>.</p>
 <h2 id="node-support-for-of-typescript" class="tsd-anchor-link">Node support for <code>require()</code> of TypeScript<a href="#node-support-for-of-typescript" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p><code>import()</code>/<code>--loader</code> transpilation works on every supported Node: through <code>module.registerHooks()</code>
